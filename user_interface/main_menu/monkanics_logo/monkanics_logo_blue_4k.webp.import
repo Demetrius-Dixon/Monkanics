@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://16gdyyq5tonn"
-path="res://.godot/imported/Monkanics Logo Concept (JPEG).jpg-36d1e053b39621b60df9b9c1ceb7ecaf.ctex"
+uid="uid://tktcm0tskdlp"
+path="res://.godot/imported/monkanics_logo_blue_4k.webp-9a52423812d4667b7e240b21d9fc720b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://utilities/deprecated/monkanics_logo/original_sketch/Monkanics Logo Concept (JPEG).jpg"
-dest_files=["res://.godot/imported/Monkanics Logo Concept (JPEG).jpg-36d1e053b39621b60df9b9c1ceb7ecaf.ctex"]
+source_file="res://user_interface/main_menu/monkanics_logo/monkanics_logo_blue_4k.webp"
+dest_files=["res://.godot/imported/monkanics_logo_blue_4k.webp-9a52423812d4667b7e240b21d9fc720b.ctex"]
 
 [params]
 
