@@ -89,7 +89,7 @@ I plan to fund Monkanics' development via croudfunding, bootstrapping, and other
 - Monkanics Documentation: https://github.com/Demetrius-Dixon/Monkanics/wiki
 
 - Monkanics Ko-Fi: https://ko-fi.com/monkanics
-- Wackshop Games' Financial Records: [Coming first week of December]
+- Wackshop Games' Financial Records: https://github.com/Demetrius-Dixon/Public-Financial-Record-for-Wackshop-Games-LLC
 
 ### Other Developer Socials:
 
