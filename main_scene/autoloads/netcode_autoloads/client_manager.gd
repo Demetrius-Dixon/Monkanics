@@ -73,15 +73,15 @@ func _physics_process(_delta: float) -> void:
 	
 	host_process()
 	
-	client_process()
+	#client_process()
 
 func host_process() -> void:
 	
 	if is_host == false: return
 	if is_connected_to_relay == false: return
 	
-	pass
-	#host_get_new_player_state()
+	#pass
+	host_get_new_player_state()
 
 func client_process() -> void:
 	
@@ -569,17 +569,17 @@ func host_get_new_player_state() -> void:
 	for player in players:
 		
 		var player_node: Node = player[&"player_node"]
-		#var player_id: int = player[&"player_id"]
+		var player_node_name: StringName = player[&"player_node_name"]
 		
-		# Triggers move_and_slide() for all host-side players
+		# Triggers move_and_slide for all host-side players, except for the host
 		# This line is required for host-side players to move
-		player_node.trigger_move_and_slide()
+		if player_node_name != "OwnPlayer":
+			player_node.trigger_move_and_slide()
 		
 		# Player info for server reference
 		new_player_state.append({
 			
-			&"node_name": player_node.get_name(),
-			#&"node_path": player_node.get_path(),
+			&"node_name": player_node.name,
 			&"position_x": player_node.global_position.x,
 			&"position_y": player_node.global_position.y,
 			&"position_z": player_node.global_position.z,
@@ -633,7 +633,6 @@ func send_untrusted_player_position_to_host() -> void:
 		
 		var info: Dictionary = {
 			
-			&"untrusted_player_position": Vector3(client_player_node.position),
 			&"untrusted_player_position_x": client_player_node.position.x,
 			&"untrusted_player_position_y": client_player_node.position.y,
 			&"untrusted_player_position_z": client_player_node.position.z,
