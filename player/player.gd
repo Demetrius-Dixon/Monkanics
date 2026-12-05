@@ -2,6 +2,7 @@ extends CharacterBody3D
 
 var is_walking: bool = false
 var is_movement_input_held: bool = false
+var can_trigger_move_and_slide: bool = true
 
 var current_movement_speed: float = 0.0
 var current_velocity_x: float = 0.0
@@ -102,7 +103,8 @@ func _physics_process(delta: float) -> void:
 	
 	check_velocity()
 	
-	move_and_slide()
+	if can_trigger_move_and_slide == true:
+		move_and_slide()
 	
 	if name != "OwnPlayer": 
 		return
@@ -189,6 +191,11 @@ func stop_walking(delta: float) -> void:
 
 func trigger_move_and_slide() -> void:
 	move_and_slide()
+
+func disable_local_player_node_physics() -> void:
+	
+	can_trigger_move_and_slide = false
+	can_apply_gravity = false
 
 func apply_jump_input() -> void:
 	

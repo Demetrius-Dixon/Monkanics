@@ -559,7 +559,11 @@ func spawn_other_player(node_name:String) -> void:
 		
 		})
 	
-	
+	# Prevents player state from stuttering on peer instances
+	# Stuttering is from client-side movement calculations interacting with-
+	# host playerstate updates.
+	if is_host == false:
+		new_player.disable_local_player_node_physics()
 	
 	#print(client_players)
 
