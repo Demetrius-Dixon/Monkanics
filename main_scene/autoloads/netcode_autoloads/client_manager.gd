@@ -585,12 +585,15 @@ func host_get_new_player_state() -> void:
 		new_player_state.append({
 			
 			&"node_name": player[&"player_node_name"],
+			
 			&"position_x": player_node.global_position.x,
 			&"position_y": player_node.global_position.y,
 			&"position_z": player_node.global_position.z,
-			&"velocity": player_node.velocity,
-			&"body_rotation": player_node.body_parts.rotation,
-			&"head_rotation": player_node.head_parts.rotation
+			
+			&"rotation_x": player_node.body_parts.rotation.x,
+			&"rotation_y": player_node.body_parts.rotation.y,
+			&"rotation_z": player_node.body_parts.rotation.z
+			
 			})
 	
 	send_ordered_udp_packet_to_relay_server("apply_new_player_state", new_player_state)
@@ -611,6 +614,9 @@ func apply_new_player_state_from_host(new_player_state:Array) -> void:
 		player_node.global_position.y = player_state[&"position_y"]
 		player_node.global_position.z = player_state[&"position_z"]
 		
+		player_node.global_rotation.x = player_state[&"rotation_x"]
+		player_node.global_rotation.y = player_state[&"rotation_y"]
+		player_node.global_rotation.z = player_state[&"rotation_z"]
 	
 	#print("Applied New Player State")
 
