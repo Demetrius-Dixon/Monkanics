@@ -540,7 +540,7 @@ func spawn_own_player() -> void:
 	players.append({
 		
 		&"player_node": own_player,
-		&"player_node_name": own_player.name
+		&"player_node_name": str(client_id)
 		
 		})
 	
@@ -559,6 +559,8 @@ func spawn_other_player(node_name:String) -> void:
 		
 		})
 	
+	
+	
 	#print(client_players)
 
 func host_get_new_player_state() -> void:
@@ -569,17 +571,16 @@ func host_get_new_player_state() -> void:
 	for player in players:
 		
 		var player_node: Node = player[&"player_node"]
-		var player_node_name: StringName = player[&"player_node_name"]
 		
 		# Triggers move_and_slide for all host-side players, except for the host
 		# This line is required for host-side players to move
-		if player_node_name != "OwnPlayer":
+		if player[&"player_node_name"] != "OwnPlayer":
 			player_node.trigger_move_and_slide()
 		
 		# Player info for server reference
 		new_player_state.append({
 			
-			&"node_name": player_node.name,
+			&"node_name": player[&"player_node_name"],
 			&"position_x": player_node.global_position.x,
 			&"position_y": player_node.global_position.y,
 			&"position_z": player_node.global_position.z,
@@ -594,7 +595,7 @@ func host_get_new_player_state() -> void:
 
 func apply_new_player_state_from_host(new_player_state:Array) -> void:
 	
-	for player_state:Variant in new_player_state:
+	for player_state: Variant in new_player_state:
 		
 		var player_node: Node = \
 		get_player_node_from_node_name(player_state[&"node_name"])
