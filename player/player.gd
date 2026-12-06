@@ -118,8 +118,9 @@ func _process(_delta: float) -> void:
 	else:
 		apply_jump_input()
 
-## This function runs when the player's XZ Velocity reaches (0, 0).
 func upon_stoping() -> void:
+	
+	## This function runs when the player's XZ Velocity reaches (0, 0).
 	pass
 
 func apply_movement_input(delta: float) -> void:
@@ -135,6 +136,8 @@ func apply_movement_input(delta: float) -> void:
 		"walk_right", "walk_left", "walk_backward", "walk_forward")
 		
 		start_walking(input, delta)
+		
+		#get_global_movement_input(input)
 	
 	if InputManager.is_holding_walk_forward_input == false \
 	and InputManager.is_holding_walk_backward_input == false \
@@ -145,11 +148,20 @@ func apply_movement_input(delta: float) -> void:
 		
 		stop_walking(delta)
 
+func get_global_movement_input(input: Vector2) -> Vector2:
+	
+	var direction: Vector3 = camera_horizonal_rotation.basis \
+	* Vector3(input.x, 0, input.y)
+	
+	#print(Vector2(direction.x, direction.z).limit_length(1.0))
+	
+	return Vector2(direction.x, direction.z).limit_length(1.0)
+
 func start_walking(input: Vector2, delta: float) -> void:
 	
 	is_walking = true
 	
-	global_movement_direction = camera_horizonal_rotation.basis \
+	global_movement_direction = body_parts.basis \
 	* Vector3(input.x, 0, input.y)
 	
 	if current_movement_speed < MAX_MOVEMENT_SPEED * current_movement_speed_multiplier:
@@ -378,7 +390,7 @@ func _unhandled_input(event: InputEvent) -> void: ## Camera Controls
 	var camera_vertical_input: float = -0.0
 	const NULL_CAMERA_INPUT: float = 0.0
 	
-	if event is InputEventMouseMotion and Input.MOUSE_MODE_CAPTURED:
+	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		camera_horizontal_input = - event.relative.x * SettingsManager.mouse_sensitivity
 		camera_vertical_input = event.relative.y * SettingsManager.mouse_sensitivity
 	
@@ -394,29 +406,11 @@ func _unhandled_input(event: InputEvent) -> void: ## Camera Controls
 	)
 	
 	body_parts.rotate_y(camera_horizontal_input)
-	head_parts.rotation.x = camera_vertical_rotation.rotation.x
-	head_parts.rotate_y(camera_horizontal_input)
+	#head_parts.rotation.x = camera_vertical_rotation.rotation.x
+	#head_parts.rotate_y(camera_horizontal_input)
 	
 	camera_horizontal_input = NULL_CAMERA_INPUT
 	camera_vertical_input = NULL_CAMERA_INPUT
-
-#func change_player_rotation_for_server(new_player_body_rotation:Vector3, new_player_head_rotation:Vector3,
-#new_camera_horizontal_rotation:float, new_camera_vertical_rotation:float) -> void:
-	#
-	## Update server's player body rotation
-	#body_parts.rotation = new_player_body_rotation
-	#
-	## Update server's head up/down rotation
-	#head_parts.rotation.x = new_player_head_rotation.x
-	#
-	## Update server's head side-to-side rotation with the body
-	#head_parts.rotation.y = new_player_body_rotation.y
-	#
-	## Update the server's camera horizontal rotation
-	#camera_horizonal_rotation.rotation.y = new_camera_horizontal_rotation
-	#
-	## Update the server's camera horizontal rotation
-	#camera_vertical_rotation.rotation.x = new_camera_vertical_rotation
 
 func player_take_damage(damage: int) -> void:
 	
