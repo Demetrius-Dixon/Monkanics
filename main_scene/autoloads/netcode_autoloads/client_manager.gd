@@ -71,26 +71,52 @@ func _process(_delta: float) -> void:
 
 func _physics_process(_delta: float) -> void:
 	
-	host_process()
+	if is_host == true \
+	and is_connected_to_relay == true:
+		host_process()
 	
-	#client_process()
+	if is_host == false \
+	and is_connected_to_relay == true:
+		client_process()
 
 func host_process() -> void:
 	
-	if is_host == false: return
-	if is_connected_to_relay == false: return
+	if is_host == false: 
+		
+		push_warning("This is a peer instance, not the host")
+		
+		return
 	
-	#pass
+	if is_connected_to_relay == false: 
+		
+		push_error("Client is not connected to a relay server.")
+		
+		breakpoint
+		
+		return
+	
 	host_get_new_player_state()
 
 func client_process() -> void:
 	
-	if is_host == true: return
-	if is_connected_to_relay == false: return
+	if is_host == true: 
+		
+		push_warning("This is a host instance, not a peer")
+		
+		return
 	
-	#pass
+	if is_connected_to_relay == false: 
+		
+		push_error("Client is not connected to a relay server.")
+		
+		breakpoint
+		
+		return
 	
-	send_untrusted_player_position_to_host()
+	if client_player_node != null:
+		send_player_rotation_to_host()
+	
+	#send_untrusted_player_position_to_host()
 
 
 
@@ -469,25 +495,29 @@ func trigger_relay_server_ordered_udp_command(command:String, info:Variant, id:i
 		
 		#print("Got Player State")
 	
-	if command == "send_and_apply_client_input":
-		pass
-		
-		
+	if command == "apply_new_player_rotation":
+		apply_new_player_rotation_on_host(info, id)
 	
-	if command == "send_untrusted_position_to_host":
+	
+	#if command == "send_and_apply_client_input":
 		#pass
-		
-		var player: Variant = get_player_node_from_node_name(str(int(info[&"client_id"])))
-		
-		#print(info[&"untrusted_player_position"])
-		
-		#print(player)
-		
-		player.global_position = Vector3(
-			info[&"untrusted_player_position_x"],
-			info[&"untrusted_player_position_y"],
-			info[&"untrusted_player_position_z"]
-			)
+		#
+		#
+	
+	#if command == "send_untrusted_position_to_host":
+		##pass
+		#
+		#var player: Variant = get_player_node_from_node_name(str(int(info[&"client_id"])))
+		#
+		##print(info[&"untrusted_player_position"])
+		#
+		##print(player)
+		#
+		#player.global_position = Vector3(
+			#info[&"untrusted_player_position_x"],
+			#info[&"untrusted_player_position_y"],
+			#info[&"untrusted_player_position_z"]
+			#)
 		
 		#player.global_position.x = info[&"untrusted_player_position_x"]
 		#player.global_position.y = info[&"untrusted_player_position_y"]
@@ -567,6 +597,10 @@ func spawn_other_player(node_name:String) -> void:
 	
 	#print(client_players)
 
+
+
+
+
 func host_get_new_player_state() -> void:
 	
 	var new_player_state: Array[Dictionary] = []
@@ -590,9 +624,7 @@ func host_get_new_player_state() -> void:
 			&"position_y": player_node.global_position.y,
 			&"position_z": player_node.global_position.z,
 			
-			&"rotation_x": player_node.body_parts.rotation.x,
-			&"rotation_y": player_node.body_parts.rotation.y,
-			&"rotation_z": player_node.body_parts.rotation.z
+			&"rotation_y": player_node.body_parts.rotation.y
 			
 			})
 	
@@ -614,9 +646,7 @@ func apply_new_player_state_from_host(new_player_state:Array) -> void:
 		player_node.global_position.y = player_state[&"position_y"]
 		player_node.global_position.z = player_state[&"position_z"]
 		
-		player_node.global_rotation.x = player_state[&"rotation_x"]
-		player_node.global_rotation.y = player_state[&"rotation_y"]
-		player_node.global_rotation.z = player_state[&"rotation_z"]
+		player_node.body_parts.rotation.y = player_state[&"rotation_y"]
 	
 	#print("Applied New Player State")
 
@@ -632,6 +662,53 @@ func get_player_node_from_node_name(node_name:StringName) -> Node:
 
 
 
+
+
+func send_movement_input_to_host() -> void:
+	pass
+	
+	
+
+func send_player_rotation_to_host() -> void:
+	
+	if is_host == true: 
+		
+		push_error("Client is the host and should not send rotation data to itself.")
+		
+		breakpoint
+		
+		return
+	
+	if client_player_node == null:
+		
+		push_warning("Cannot get player node. \
+		No local client player spawned or not assigned to `client_player_node` variable.") 
+		
+		breakpoint
+		
+		return
+	
+	var rotation_data_to_send: Dictionary = {
+		
+		&"rotation_y": client_player_node.body_parts.rotation.y
+		
+		}
+	
+	send_ordered_udp_packet_to_relay_server("apply_new_player_rotation", rotation_data_to_send)
+
+func apply_new_player_rotation_on_host(rotation_data: Dictionary, peer_id: int) -> void:
+	
+	var player_node: Node = get_player_node_from_node_name(str(peer_id))
+	
+	if player_node == null: 
+		
+		push_warning("No player node found for peer id: (", peer_id, "). Could not apply sent rotation")
+		
+		breakpoint
+		
+		return
+	
+	player_node.body_parts.rotation.y = rotation_data[&"rotation_y"]
 
 
 func send_untrusted_player_position_to_host() -> void:
@@ -654,10 +731,7 @@ func send_untrusted_player_position_to_host() -> void:
 
 
 
-func send_movement_input_to_host() -> void:
-	pass
-	
-	
+
 
 func apply_sent_client_input() -> void:
 	pass
