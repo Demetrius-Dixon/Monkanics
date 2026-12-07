@@ -612,7 +612,7 @@ func host_get_new_player_state() -> void:
 		
 		# Triggers move_and_slide for all host-side players, except for the host
 		# This line is required for host-side players to move
-		if player[&"player_node_name"] != "OwnPlayer":
+		if player[&"player_node_name"] != str(client_id):
 			player_node.trigger_move_and_slide()
 		
 		# Player info for server reference
@@ -664,10 +664,13 @@ func get_player_node_from_node_name(node_name:StringName) -> Node:
 
 
 
-func send_movement_input_to_host() -> void:
+func send_movement_input_to_host(input: Vector2) -> void:
+	
 	pass
 	
+	#print(input)
 	
+	#send_ordered_udp_packet_to_relay_server("", input)
 
 func send_player_rotation_to_host() -> void:
 	
@@ -709,6 +712,8 @@ func apply_new_player_rotation_on_host(rotation_data: Dictionary, peer_id: int) 
 		return
 	
 	player_node.body_parts.rotation.y = rotation_data[&"rotation_y"]
+
+
 
 
 func send_untrusted_player_position_to_host() -> void:
