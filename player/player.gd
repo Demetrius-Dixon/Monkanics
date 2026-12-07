@@ -137,7 +137,10 @@ func apply_movement_input(delta: float) -> void:
 		
 		start_walking(input, delta)
 		
-		#get_global_movement_input(input)
+		if ClientManager.is_host == false \
+		and ClientManager.is_connected_to_relay == true:
+			
+			ClientManager.send_movement_input_to_host(get_global_movement_input(input))
 	
 	if InputManager.is_holding_walk_forward_input == false \
 	and InputManager.is_holding_walk_backward_input == false \
