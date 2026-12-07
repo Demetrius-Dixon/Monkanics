@@ -563,6 +563,14 @@ func send_ordered_udp_packet_to_client(command:String, info:Variant,
 recipient:PacketPeerUDP, sequence_number:int, last_sequence_number:int,
 client_id:int) -> void:
 	
+	if recipient == null:
+		
+		push_warning("Recipient peer is null. 
+		Check if Ordered UDP actions sync (like movement). If so, ignore this warning. 
+		If this warning keeps printing, find out why the recipient is null.")
+		
+		return
+	
 	var packet: Dictionary = {
 		
 		&"command": command, 
