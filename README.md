@@ -74,7 +74,7 @@ I plan to fund Monkanics' development via croudfunding, bootstrapping, and other
 
 ### Keep up with Monkanics Updates (Main Socials):
 
-- Monkanics Announcements: https://github.com/Demetrius-Dixon/Monkanics/discussions/categories/announcements
+- Monkanics Development Updates: https://github.com/Demetrius-Dixon/Monkanics/discussions/categories/announcements
 - Monkanics_Dev YouTube: https://www.youtube.com/@MonkanicsDev
 
 ### Community Hubs:
@@ -93,7 +93,6 @@ I plan to fund Monkanics' development via croudfunding, bootstrapping, and other
 
 ### Other Developer Socials:
 
-- Monkanics-Dev X/Twitter: https://x.com/monkanics_dev
 - Monkanics-Dev Bluesky: https://bsky.app/profile/monkanics-dev.bsky.social
 - Monkanics-Dev Tumblr: https://www.tumblr.com/blog/monkanics-dev
 - Monkanics_Dev TikTok: https://www.tiktok.com/@monkanicsdev
