@@ -125,40 +125,22 @@ func upon_stoping() -> void:
 
 func apply_movement_input(delta: float) -> void:
 	
-	if InputManager.is_holding_walk_forward_input == true \
-	or InputManager.is_holding_walk_backward_input == true \
-	or InputManager.is_holding_walk_left_input == true \
-	or InputManager.is_holding_walk_right_input == true:
+	var input: Vector2 = Input.get_vector(
+	"walk_right", "walk_left", "walk_backward", "walk_forward")
+	
+	#print(input)
+	
+	if input != Vector2(0,0):
 		
 		is_movement_input_held = true
 		
-		var input: Vector2 = Input.get_vector(
-		"walk_right", "walk_left", "walk_backward", "walk_forward")
-		
 		start_walking(input, delta)
-		
-		if ClientManager.is_host == false \
-		and ClientManager.is_connected_to_relay == true:
-			
-			ClientManager.send_movement_input_to_host(get_global_movement_input(input))
 	
-	if InputManager.is_holding_walk_forward_input == false \
-	and InputManager.is_holding_walk_backward_input == false \
-	and InputManager.is_holding_walk_left_input == false \
-	and InputManager.is_holding_walk_right_input == false:
+	if input == Vector2(0,0):
 		
 		is_movement_input_held = false
 		
 		stop_walking(delta)
-
-func get_global_movement_input(input: Vector2) -> Vector2:
-	
-	var direction: Vector3 = camera_horizonal_rotation.basis \
-	* Vector3(input.x, 0, input.y)
-	
-	#print(Vector2(direction.x, direction.z).limit_length(1.0))
-	
-	return Vector2(direction.x, direction.z).limit_length(1.0)
 
 func start_walking(input: Vector2, delta: float) -> void:
 	
