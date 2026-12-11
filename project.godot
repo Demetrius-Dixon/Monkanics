@@ -65,7 +65,8 @@ folder_colors={
 "res://main_scene/": "blue",
 "res://utilities/deprecated/": "red",
 "res://utilities/deprecated/deprecation_notice/": "blue",
-"res://utilities/godot_legal/": "gray"
+"res://utilities/godot_legal/": "gray",
+"res://utilities/source_assets/": "teal"
 }
 
 [gui]
