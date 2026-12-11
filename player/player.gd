@@ -109,7 +109,7 @@ func _physics_process(delta: float) -> void:
 	if name != "OwnPlayer": 
 		return
 	else:
-		apply_movement_input(delta)
+		apply_movement_input_locally(delta)
 
 func _process(_delta: float) -> void:
 	
@@ -123,7 +123,7 @@ func upon_stoping() -> void:
 	## This function runs when the player's XZ Velocity reaches (0, 0).
 	pass
 
-func apply_movement_input(delta: float) -> void:
+func apply_movement_input_locally(delta: float) -> void:
 	
 	var input: Vector2 = Input.get_vector(
 	"walk_right", "walk_left", "walk_backward", "walk_forward")
@@ -137,6 +137,24 @@ func apply_movement_input(delta: float) -> void:
 		start_walking(input, delta)
 	
 	if input == Vector2(0,0):
+		
+		is_movement_input_held = false
+		
+		stop_walking(delta)
+
+func apply_movement_input_remotely(input_x: float, input_y: float, delta: float) -> void:
+	
+	# To be called only by the host for it's version of client peers
+	
+	var unified_input: Vector2 = Vector2(input_x, input_y)
+	
+	if unified_input != Vector2(0,0):
+		
+		is_movement_input_held = true
+		
+		start_walking(unified_input, delta)
+	
+	if unified_input == Vector2(0,0):
 		
 		is_movement_input_held = false
 		
