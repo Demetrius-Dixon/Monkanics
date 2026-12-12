@@ -1,9 +1,11 @@
 [gd_scene format=3 uid="uid://cuetqgx13tv6s"]
 
 [ext_resource type="Script" uid="uid://mkg3caem1j3b" path="res://user_interface/main_menu/main_menu.gd" id="1_p78xx"]
-[ext_resource type="Texture2D" uid="uid://5pdcos2bgam6" path="res://utilities/deprecated/monkanics_banner/Monkanics_Banner_No_Logo.png" id="2_p78xx"]
 [ext_resource type="Texture2D" uid="uid://tktcm0tskdlp" path="res://user_interface/main_menu/monkanics_logo/monkanics_logo_blue_4k.webp" id="3_hnapd"]
 [ext_resource type="PackedScene" uid="uid://d1xld8umo8m53" path="res://user_interface/center_of_screen_reference/center_of_screen_reference.tscn" id="4_hnapd"]
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_hb773"]
+load_path = "res://.godot/imported/Monkanics_Banner_No_Logo.png-d978fe17390a32c181be19df3dd57235.ctex"
 
 [node name="MainMenu" type="Control" unique_id=99476665]
 layout_mode = 3
@@ -20,7 +22,7 @@ anchors_preset = -1
 anchor_right = 1.0
 anchor_bottom = 1.023
 offset_bottom = 0.16003418
-texture = ExtResource("2_p78xx")
+texture = SubResource("CompressedTexture2D_hb773")
 expand_mode = 1
 
 [node name="MainScreen" type="Control" parent="." unique_id=2128371209]
