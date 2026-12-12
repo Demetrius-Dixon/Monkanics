@@ -2,5 +2,5 @@
 
 [ext_resource type="Script" uid="uid://byalt87p00rcy" path="res://inventions/uninventive_mode/uninventive_mode.gd" id="1_xquwj"]
 
-[node name="UninventiveMode" type="Node3D"]
+[node name="UninventiveMode" type="Node3D" unique_id=1041575478]
 script = ExtResource("1_xquwj")
