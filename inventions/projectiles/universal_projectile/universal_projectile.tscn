@@ -27,6 +27,5 @@ shape = SubResource("SphereShape3D_0l2xr")
 [node name="ProjectileMesh" type="MeshInstance3D" parent="." unique_id=1365211000]
 transform = Transform3D(1.0475166, 0, 0, 0, -5.0000388e-08, 1.0252197, 0, -1.1438756, -4.4813774e-08, 0, -3.009949e-06, -0.47262973)
 mesh = SubResource("SphereMesh_400hg")
-skeleton = NodePath("")
 
 [connection signal="body_entered" from="." to="." method="_on_body_entered"]
