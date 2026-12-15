@@ -72,6 +72,8 @@ func _process(delta: float) -> void:
 func _physics_process(_delta: float) -> void:
 	
 	
+	
+	
 	if is_host == true \
 	and is_connected_to_relay == true:
 		host_process()
@@ -568,11 +570,15 @@ func spawn_other_player(node_name:String) -> void:
 		
 		})
 	
-	# Prevents player state from stuttering on peer instances
+	#INFO Prevents player state from stuttering on peer instances
 	# Stuttering is from client-side movement calculations interacting with-
 	# host playerstate updates.
 	if is_host == false:
 		new_player.disable_local_player_node_physics()
+	
+	#INFO Prevents duplicate physics ticks on host player instances
+	if is_host == true:
+		new_player.can_trigger_move_and_slide = false
 	
 	#print(client_players)
 
@@ -671,7 +677,7 @@ func send_movement_input_to_host() -> void:
 	var input: Vector2 = Input.get_vector(
 	"walk_right", "walk_left", "walk_backward", "walk_forward")
 	
-	print(input)
+	#print(input)
 	
 	var player_input_data: Dictionary = {
 		

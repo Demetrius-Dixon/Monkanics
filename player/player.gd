@@ -144,7 +144,7 @@ func apply_movement_input_locally(delta: float) -> void:
 
 func apply_movement_input_remotely(input_x: float, input_y: float, delta: float) -> void:
 	
-	# To be called only by the host for it's version of client peers
+	#INFO To be called only by the host for it's version of client peers
 	
 	var unified_input: Vector2 = Vector2(input_x, input_y)
 	
