@@ -1,6 +1,6 @@
 # Contributing to Monkanics
 
-Monkanics is officially developed in **Godot version 4.7+ in GDscript** (No C#/GDextention)
+Monkanics is officially developed in **Godot via GDscript** (No C#/GDextention)
 
 Monkanics' project file can be downloaded on any operating system Godot 4 natively supports. However, the game was built for Windows and Linux first. Mac and Web and not supported natively.
 
@@ -10,7 +10,7 @@ Monkanics is primarily developed as a *game*, not a piece of independent softwar
 
 # Current Godot Version and Engine Upgrade Policy
 
-This Monkanics repo currently uses **Godot 4.7.x**.
+This Monkanics repo currently uses **Godot 4.8.x**.
 
 Monkanics is liable to change Godot versions routinely for new Godot Engine releases for new engine features and fixes. 
 
@@ -20,6 +20,8 @@ This means the following:
 2. When the main Monkanics project file is due for an Engine upgrade, all contributors will be notified by the game director, and must upgrade to make any future commits.
 3. Wackshop Games will not guarantee compatibility with previous Godot Engine versions for forks and mods.
 4. Players are not impacted by engine upgrades.
+
+There is a custom plugin called the `monkanics_engine_checker` in the `addons` folder that will warn you when you are using the wrong major and minor version of Godot. (You can use any patch version of the current minor release)
 
 # Pull Request Disclaimers:
 
