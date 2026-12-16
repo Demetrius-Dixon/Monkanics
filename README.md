@@ -76,6 +76,7 @@ I plan to fund Monkanics' development via croudfunding, bootstrapping, and other
 
 - Monkanics Development Updates: https://github.com/Demetrius-Dixon/Monkanics/discussions/categories/announcements
 - Monkanics_Dev YouTube: https://www.youtube.com/@MonkanicsDev
+- Monkanics-Dev Bluesky: https://bsky.app/profile/monkanics-dev.bsky.social
 
 ### Community Hubs:
 
@@ -93,8 +94,6 @@ I plan to fund Monkanics' development via croudfunding, bootstrapping, and other
 
 ### Other Developer Socials:
 
-- Monkanics-Dev Bluesky: https://bsky.app/profile/monkanics-dev.bsky.social
-- Monkanics-Dev Tumblr: https://www.tumblr.com/blog/monkanics-dev
 - Monkanics_Dev TikTok: https://www.tiktok.com/@monkanicsdev
 
 ### Contact Wackshop Games
