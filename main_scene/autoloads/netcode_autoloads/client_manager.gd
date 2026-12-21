@@ -35,6 +35,11 @@ var client_ids_in_lobby: Array
 var client_id: int = 0
 var client_player_node: Node = null
 
+# Host
+
+var host_clock: float = 0.0
+const HOST_CLOCK_RESET_VALUE: float = 0.0
+
 # Game
 var players: Array[Dictionary]
 var projectiles: Array[Node]
@@ -69,20 +74,17 @@ func _process(delta: float) -> void:
 		
 		MouseManager.toggle_mouse()
 
-func _physics_process(_delta: float) -> void:
-	
-	
-	
+func _physics_process(delta: float) -> void:
 	
 	if is_host == true \
 	and is_connected_to_relay == true:
-		host_process()
+		host_process(delta)
 	
 	if is_host == false \
 	and is_connected_to_relay == true:
 		client_process()
 
-func host_process() -> void:
+func host_process(delta: float) -> void:
 	
 	if is_host == false: 
 		
@@ -99,6 +101,10 @@ func host_process() -> void:
 		return
 	
 	host_get_new_player_state()
+	
+	#host_ping_peers_for_latency()
+	
+	tick_host_clock(delta)
 
 func client_process() -> void:
 	
@@ -125,6 +131,16 @@ func client_process() -> void:
 		send_all_button_input_to_host()
 	
 	#send_untrusted_player_position_to_host()
+
+func tick_host_clock(delta: float) -> void:
+	
+	host_clock = host_clock + delta
+	
+	#print(client_clock)
+
+func reset_host_clock() -> void:
+	
+	host_clock = HOST_CLOCK_RESET_VALUE
 
 
 
@@ -494,7 +510,6 @@ func increment_ordered_packet_sequence_number() -> int:
 	
 	return current_ordered_packet_sequence_number
 
-@warning_ignore("unused_parameter")
 func trigger_relay_server_ordered_udp_command(command:String, info:Variant, id:int, delta:float) -> void:
 	
 	if command == "apply_new_player_state":
@@ -568,7 +583,8 @@ func spawn_other_player(node_name:String) -> void:
 	players.append({
 		
 		&"player_node": new_player,
-		&"player_node_name": new_player.name
+		&"player_node_name": new_player.name,
+		&"ping": -1
 		
 		})
 	
@@ -653,6 +669,27 @@ func apply_new_player_state_from_host(new_player_state:Array) -> void:
 
 
 
+func host_ping_peers_for_latency() -> void:
+	
+	if is_host == false: 
+		
+		push_error("Client is a peer. Peers do not send the initial ping.")
+		
+		breakpoint
+		
+		return
+	
+	for peer in players:
+		
+		if peer[&"player_node_name"] == str(client_id): 
+			continue
+		
+		send_udp_packet_to_relay_server("ping_for_latency", null)
+
+func peer_respond_to_host_ping_for_latency() -> void:
+	pass
+	
+	
 
 
 
