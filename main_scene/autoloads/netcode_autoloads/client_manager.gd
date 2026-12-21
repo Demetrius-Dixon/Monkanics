@@ -121,6 +121,8 @@ func client_process() -> void:
 		send_player_rotation_to_host()
 		
 		send_movement_input_to_host()
+		
+		send_all_button_input_to_host()
 	
 	#send_untrusted_player_position_to_host()
 
@@ -574,7 +576,8 @@ func spawn_other_player(node_name:String) -> void:
 	# Stuttering is from client-side movement calculations interacting with-
 	# host playerstate updates.
 	if is_host == false:
-		new_player.disable_local_player_node_physics()
+		new_player.can_trigger_move_and_slide = false
+		new_player.can_apply_gravity = false
 	
 	#INFO Prevents duplicate physics ticks on host player instances
 	if is_host == true:
@@ -742,3 +745,26 @@ func apply_new_player_rotation_on_host(rotation_data: Dictionary, peer_id: int) 
 		return
 	
 	player_node.body_parts.rotation.y = rotation_data[&"rotation_y"]
+
+func send_all_button_input_to_host() -> void:
+	
+	if is_host == true: 
+		
+		push_error("Client is the host and should not send rotation data to itself.")
+		
+		breakpoint
+		
+		return
+	
+	if client_player_node == null:
+		
+		push_error("Cannot get player node. \
+		No local client player spawned or not assigned to `client_player_node` variable.") 
+		
+		breakpoint
+		
+		return
+	
+	var jump_input: bool = InputManager.is_pressing_jump_input
+	
+	print(jump_input)
