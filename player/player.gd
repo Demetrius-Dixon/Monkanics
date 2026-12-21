@@ -109,14 +109,19 @@ func _physics_process(delta: float) -> void:
 	if name != "OwnPlayer": 
 		return
 	else:
+		
 		apply_movement_input_locally(delta)
+		
+		apply_jump_input()
 
 func _process(_delta: float) -> void:
 	
-	if name != "OwnPlayer": 
-		return
-	else:
-		apply_jump_input()
+	pass
+	
+	#if name != "OwnPlayer": 
+	#	return
+	#else:
+	#	apply_jump_input()
 
 func upon_stoping() -> void:
 	
@@ -206,11 +211,6 @@ func stop_walking(delta: float) -> void:
 
 func trigger_move_and_slide() -> void:
 	move_and_slide()
-
-func disable_local_player_node_physics() -> void:
-	
-	can_trigger_move_and_slide = false
-	can_apply_gravity = false
 
 func apply_jump_input() -> void:
 	
