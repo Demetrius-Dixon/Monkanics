@@ -1,12 +1,14 @@
 extends Node
 
 # Lobby Server
+
 var client_manager_to_lobby_server_tcp: StreamPeerTCP
 var is_registered_with_lobby_server_tcp: bool = false
 var can_poll_lobby_tcp: bool = false
 var lobby_server_tcp_data_buffer: PackedByteArray = PackedByteArray()
 
 # Relay Server
+
 var is_connected_to_relay: bool = false
 
 var client_manager_to_relay_server_tcp: StreamPeerTCP
@@ -26,21 +28,24 @@ var current_ordered_packet_sequence_number: int = 0
 const ORDERED_UDP_REGISTRATION_RETRY_DELAY: float = 0.25
 
 # Lobby
+
 var received_active_lobbies: Array[Dictionary] = []
 var is_in_lobby: bool = false
 var is_host: bool = false
 var client_ids_in_lobby: Array
 
 # Client
+
 var client_id: int = 0
 var client_player_node: Node = null
 
 # Host
 
-var host_clock: float = 0.0
-const HOST_CLOCK_RESET_VALUE: float = 0.0
+const MAX_PING_TRANSIT_TIME: float = 1_000
+const MAX_PING_HISTORY: int = 30
 
 # Game
+
 var players: Array[Dictionary]
 var projectiles: Array[Node]
 
@@ -102,9 +107,9 @@ func host_process(delta: float) -> void:
 	
 	host_get_new_player_state()
 	
-	#host_ping_peers_for_latency()
+	host_ping_peers_for_latency()
 	
-	tick_host_clock(delta)
+	erase_old_pings()
 
 func client_process() -> void:
 	
@@ -131,16 +136,6 @@ func client_process() -> void:
 		send_all_button_input_to_host()
 	
 	#send_untrusted_player_position_to_host()
-
-func tick_host_clock(delta: float) -> void:
-	
-	host_clock = host_clock + delta
-	
-	#print(client_clock)
-
-func reset_host_clock() -> void:
-	
-	host_clock = HOST_CLOCK_RESET_VALUE
 
 
 
@@ -445,10 +440,19 @@ func send_udp_packet_to_relay_server(command:String, info:Variant) -> void:
 	
 	client_manager_to_relay_server_udp.put_packet(packet_to_send.to_utf8_buffer())
 
-@warning_ignore("unused_parameter")
 func trigger_relay_server_udp_command(command:String, info:Variant) -> void:
 	
-	pass
+	if command == "host_ping_all_peers_for_latency":
+		
+		peer_respond_to_host_ping_for_latency(info)
+		
+		#print("Peer ", client_id, " Got Ping From Host")
+	
+	if command == "peer_reply_to_ping_from_host":
+		
+		host_calculate_peer_latency(info)
+		
+		#print("Host Got Pinged Back")
 
 
 
@@ -539,6 +543,7 @@ func reset_active_lobby_data() -> void:
 	received_active_lobbies.clear()
 
 func request_to_join_lobby(lobby_id:int) -> void:
+	
 	send_tcp_data_to_lobby_server("request_to_join_lobby", lobby_id)
 	
 	#print("CLIENT ATTEMPTED TO JOIN LOBBY")
@@ -584,7 +589,9 @@ func spawn_other_player(node_name:String) -> void:
 		
 		&"player_node": new_player,
 		&"player_node_name": new_player.name,
-		&"ping": -1
+		&"ping": -1,
+		&"pings_in_transit": [],
+		&"recent_ping_history": []
 		
 		})
 	
@@ -669,6 +676,7 @@ func apply_new_player_state_from_host(new_player_state:Array) -> void:
 
 
 
+
 func host_ping_peers_for_latency() -> void:
 	
 	if is_host == false: 
@@ -681,17 +689,109 @@ func host_ping_peers_for_latency() -> void:
 	
 	for peer in players:
 		
-		if peer[&"player_node_name"] == str(client_id): 
-			continue
+		if peer[&"player_node_name"] == str(client_id): continue
+		if peer[&"player_node"] == null: continue
 		
-		send_udp_packet_to_relay_server("ping_for_latency", null)
+		var host_timestamp: float = Time.get_ticks_msec()
+		
+		peer[&"pings_in_transit"].append(host_timestamp)
+		
+		send_udp_packet_to_relay_server("host_ping_all_peers_for_latency", host_timestamp)
 
-func peer_respond_to_host_ping_for_latency() -> void:
-	pass
+func peer_respond_to_host_ping_for_latency(host_timestamp: float) -> void:
 	
+	if is_host == true: 
+		
+		push_error("Client is the host. Hosts do not send reply pings.")
+		
+		breakpoint
+		
+		return
 	
+	var info_to_send: Dictionary = {
+		
+		&"previous_host_timestamp": host_timestamp,
+		&"peer_id": str(client_id)
+		}
+	
+	send_udp_packet_to_relay_server("peer_reply_to_ping_from_host", info_to_send)
 
+func host_calculate_peer_latency(info: Dictionary) -> void:
+	
+	for peer in players:
+		
+		if peer[&"player_node_name"] == str(client_id): continue
+		if peer[&"player_node"] == null: continue
+		
+		if peer[&"player_node_name"] == info[&"peer_id"]:
+			
+			if peer[&"pings_in_transit"].has(info[&"previous_host_timestamp"]):
+				
+				var previous_ping_attempt_time: float = info[&"previous_host_timestamp"]
+				
+				var current_time: float = Time.get_ticks_msec()
+				
+				var time_difference: float = current_time - previous_ping_attempt_time 
+				
+				#print(time_difference)
+				
+				peer[&"pings_in_transit"].erase(info[&"previous_host_timestamp"])
+				
+				peer[&"recent_ping_history"].append(time_difference)
+				
+				peer[&"ping"] = calculate_ping(peer[&"recent_ping_history"])
 
+func calculate_ping(ping_history: Array) -> int:
+	
+	if ping_history.is_empty():
+		return 0
+	
+	var total_ping: float = 0.0
+	
+	for ping: float in ping_history:
+		
+		total_ping += ping
+	
+	var average_ping: int = roundi(total_ping / ping_history.size())
+	
+	#print(average_ping)
+	
+	return average_ping
+
+func erase_old_pings() -> void:
+	
+	if is_host == false: 
+		
+		push_error("Client is a peer. Peers do not store ping data.")
+		
+		breakpoint
+		
+		return
+	
+	for peer in players:
+		
+		if peer[&"player_node_name"] == str(client_id): continue
+		if peer[&"player_node"] == null: continue
+		
+		var current_host_time: float = Time.get_ticks_msec()
+		
+		var pings_in_transit: Array = peer[&"pings_in_transit"]
+		
+		# Checks and erases old pings in transit. Iterates backwards
+		for ping in range(pings_in_transit.size() - 1, -1, -1):
+			
+			var ping_time_difference: float = current_host_time - float(pings_in_transit[ping])
+			
+			if ping_time_difference >= MAX_PING_TRANSIT_TIME:
+				
+				pings_in_transit.remove_at(ping)
+				
+				#print(ping_time_difference)
+		
+		# Checks and erases recent pings
+		while peer[&"recent_ping_history"].size() >= MAX_PING_HISTORY:
+			
+			peer[&"recent_ping_history"].pop_front()
 
 
 
@@ -802,6 +902,6 @@ func send_all_button_input_to_host() -> void:
 		
 		return
 	
-	var jump_input: bool = InputManager.is_pressing_jump_input
+	#var jump_input: bool = InputManager.is_pressing_jump_input
 	
-	print(jump_input)
+	#print(jump_input)
