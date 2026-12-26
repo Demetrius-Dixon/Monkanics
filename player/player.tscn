@@ -7,6 +7,9 @@
 radius = 0.75443
 height = 3.1646829
 
+[sub_resource type="BoxMesh" id="BoxMesh_rkbax"]
+size = Vector3(1, 2.7608643, 1)
+
 [sub_resource type="BoxShape3D" id="BoxShape3D_qjkh3"]
 size = Vector3(1.4907227, 2.8712158, 1.4303589)
 
@@ -71,6 +74,18 @@ script = ExtResource("1_oul6g")
 [node name="PlayerWorldCollision" type="CollisionShape3D" parent="." unique_id=618227573]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.87674403, 0)
 shape = SubResource("CapsuleShape3D_m0ytv")
+
+[node name="PlayerDummy" type="CharacterBody3D" parent="." unique_id=131169931]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.87674403, 0)
+top_level = true
+collision_layer = 0
+
+[node name="PlayerDummyPill" type="CollisionShape3D" parent="PlayerDummy" unique_id=269349758]
+shape = SubResource("CapsuleShape3D_m0ytv")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="PlayerDummy/PlayerDummyPill" unique_id=694324953]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.003688097, 0)
+mesh = SubResource("BoxMesh_rkbax")
 
 [node name="PlayerDamageTaker" type="RigidBody3D" parent="." unique_id=948311641]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.704959, 0.017035484)

@@ -131,7 +131,7 @@ func client_process() -> void:
 		
 		send_player_rotation_to_host()
 		
-		send_movement_input_to_host()
+		send_movement_input_and_position_to_host()
 		
 		send_all_button_input_to_host()
 	
@@ -795,7 +795,10 @@ func erase_old_pings() -> void:
 
 
 
-func send_movement_input_to_host() -> void:
+
+
+
+func send_movement_input_and_position_to_host() -> void:
 	
 	if is_host == true: 
 		
@@ -817,15 +820,20 @@ func send_movement_input_to_host() -> void:
 	var input: Vector2 = Input.get_vector(
 	"walk_right", "walk_left", "walk_backward", "walk_forward")
 	
+	var position: Vector3 = client_player_node.global_position
+	
+	#print(position)
+	
 	#print(input)
 	
-	var player_input_data: Dictionary = {
+	var player_movement_data: Dictionary = {
 		
-		&"input_x": input.x,
-		&"input_y": input.y
+		&"movement_input_x": input.x,
+		&"movement_input_y": input.y,
+		&"position": position
 		}
 	
-	send_ordered_udp_packet_to_relay_server("apply_peer_player_movement_input", player_input_data)
+	send_ordered_udp_packet_to_relay_server("apply_peer_player_movement_input", player_movement_data)
 
 func apply_new_player_movement_input_on_host(movement_input_data: Dictionary, peer_id: int, delta: float) -> void:
 	
@@ -839,8 +847,10 @@ func apply_new_player_movement_input_on_host(movement_input_data: Dictionary, pe
 		
 		return
 	
-	player_node.apply_movement_input_remotely(
-		movement_input_data[&"input_x"], movement_input_data[&"input_y"], delta)
+	player_node.apply_movement_input_remotely_to_dummy_pill(
+		movement_input_data[&"movement_input_x"], movement_input_data[&"movement_input_y"], delta)
+	
+	
 
 func send_player_rotation_to_host() -> void:
 	
