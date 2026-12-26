@@ -83,8 +83,9 @@ collision_layer = 0
 [node name="PlayerDummyPill" type="CollisionShape3D" parent="PlayerDummy" unique_id=269349758]
 shape = SubResource("CapsuleShape3D_m0ytv")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="PlayerDummy/PlayerDummyPill" unique_id=694324953]
+[node name="DummyTestMesh" type="MeshInstance3D" parent="PlayerDummy/PlayerDummyPill" unique_id=694324953]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.003688097, 0)
+visible = false
 mesh = SubResource("BoxMesh_rkbax")
 
 [node name="PlayerDamageTaker" type="RigidBody3D" parent="." unique_id=948311641]

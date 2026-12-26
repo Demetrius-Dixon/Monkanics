@@ -666,9 +666,20 @@ func apply_new_player_state_from_host(new_player_state:Array) -> void:
 		if player_node == client_player_node: continue
 		if player_node == null: continue
 		
-		player_node.global_position.x = player_state[&"position_x"]
-		player_node.global_position.y = player_state[&"position_y"]
-		player_node.global_position.z = player_state[&"position_z"]
+		var unified_position: Vector3 = Vector3(
+			player_state[&"position_x"],
+			player_state[&"position_y"],
+			player_state[&"position_z"])
+		
+		#TODO Add interpolation
+		
+		player_node.global_position = unified_position
+		
+		for player in players:
+			
+			if player_node == player[&"player_node"]:
+				
+				player[&"last_valid_position"] = unified_position
 		
 		player_node.body_parts.rotation.y = player_state[&"rotation_y"]
 	
@@ -872,6 +883,8 @@ func apply_new_player_movement_input_on_host(movement_input_data: Dictionary, pe
 		movement_input_data[&"position_y"],
 		movement_input_data[&"position_z"])
 	
+	var last_player_position: Vector3 = get_last_player_position_from_player_node_name(str(peer_id))
+	
 	var player_latency: int = get_ping_from_node_name(str(peer_id))
 	
 	const MAX_POSITION_TOLERANCE: float = 2.0
@@ -888,23 +901,13 @@ func apply_new_player_movement_input_on_host(movement_input_data: Dictionary, pe
 		
 		player_node.dummy_movement_tester.global_position = unified_position
 		
-		for player in players:
-			
-			if player_node == player[&"player_node"]:
-				
-				player[&"last_valid_position"] = unified_position
-				
-				#print("Last Valid Position: ", player[&"last_valid_position"])
-				
+		set_last_player_position_from_player_node_name(str(peer_id), unified_position)
+		
+		#TODO Add interpolation
+		
 	if is_position_valid == false:
 		
-		for player in players:
-			
-			if player_node == player[&"player_node"]:
-				
-				player_node.global_position = player[&"last_valid_position"]
-				
-				player_node.dummy_movement_tester.global_position = player[&"last_valid_position"]
+		set_last_player_position_from_player_node_name(str(peer_id), last_player_position)
 		
 		#TODO Add interpolation
 	
@@ -912,6 +915,34 @@ func apply_new_player_movement_input_on_host(movement_input_data: Dictionary, pe
 	print("True Position: ", unified_position)
 	print("Input Dummy Position: ", input_dummy_position)
 	print("Peer Latency (ms): ", player_latency)
+
+func get_last_player_position_from_player_node_name(player_node_name: String) -> Vector3:
+	
+	for player in players:
+		
+		if player_node_name == player[&"player_node_name"]:
+			
+			return player[&"last_valid_position"]
+	
+	push_error("No player node found with node name provided")
+	
+	return Vector3(0,0,0)
+
+func set_last_player_position_from_player_node_name(player_node_name: String, new_last_position: Vector3) -> void:
+	
+	for player in players:
+		
+		if player_node_name == player[&"player_node_name"]:
+			
+			player[&"last_valid_position"] = new_last_position
+			
+			return
+	
+	push_error("No player node found with node name provided")
+	
+	return
+
+
 
 func send_player_rotation_to_host() -> void:
 	
