@@ -27,6 +27,10 @@ var global_movement_direction: Vector3
 var movement_direction_x: float
 var movement_direction_z: float
 
+var dummy_global_movement_direction: Vector3 
+var dummy_movement_direction_x: float
+var dummy_movement_direction_z: float
+
 var is_airborne: bool = false
 var is_jump_input_new: bool = true
 var can_jump: bool = true 
@@ -80,6 +84,8 @@ const MIN_LOOK_DEGREES: int = -75
 @onready var body_parts: Node3D = $BodyParts
 @onready var head_parts: Node3D = $HeadParts
 
+@onready var dummy_movement_tester: Node = $PlayerDummy
+
 @onready var player_hitbox: RigidBody3D = $PlayerDamageTaker
 @onready var global_los_checker: RayCast3D = $CameraHorizonalRotation/CameraVerticalRotation/GlobalLOSChecker
 @onready var los_reference: Node3D = $LOSReference
@@ -105,6 +111,7 @@ func _physics_process(delta: float) -> void:
 	
 	if can_trigger_move_and_slide == true:
 		move_and_slide()
+		dummy_movement_tester.move_and_slide()
 	
 	if name != "OwnPlayer": 
 		return
@@ -147,7 +154,7 @@ func apply_movement_input_locally(delta: float) -> void:
 		
 		stop_walking(delta)
 
-func apply_movement_input_remotely(input_x: float, input_y: float, delta: float) -> void:
+func apply_movement_input_remotely_to_dummy_pill(input_x: float, input_y: float, delta: float) -> void:
 	
 	#INFO To be called only by the host for it's version of client peers
 	
@@ -157,13 +164,61 @@ func apply_movement_input_remotely(input_x: float, input_y: float, delta: float)
 		
 		is_movement_input_held = true
 		
-		start_walking(unified_input, delta)
+		
+		
+		dummy_start_walking(unified_input, delta)
+		
+		
 	
 	if unified_input == Vector2(0,0):
 		
 		is_movement_input_held = false
 		
-		stop_walking(delta)
+		dummy_stop_walking(delta)
+
+func dummy_start_walking(input: Vector2, delta: float) -> void:
+	
+	dummy_global_movement_direction = body_parts.basis \
+	* Vector3(input.x, 0, input.y)
+	
+	if current_movement_speed < MAX_MOVEMENT_SPEED * current_movement_speed_multiplier:
+		
+		current_movement_speed = \
+		clampf(current_movement_speed + \
+		(delta * MOVEMENT_ACCELERATION_RATE), \
+		MIN_MOVEMENT_SPEED, MAX_MOVEMENT_SPEED * current_movement_speed_multiplier)
+	
+	dummy_movement_tester.velocity.x = dummy_global_movement_direction.x * current_movement_speed
+	dummy_movement_tester.velocity.z = dummy_global_movement_direction.z * current_movement_speed
+	
+	if input != Vector2(0,0):
+		dummy_movement_direction_x = dummy_global_movement_direction.x
+		dummy_movement_direction_z = dummy_global_movement_direction.z
+
+func dummy_stop_walking(delta: float) -> void:
+	
+	dummy_movement_tester.velocity.x = dummy_movement_direction_x * current_movement_speed
+	dummy_movement_tester.velocity.z = dummy_movement_direction_z * current_movement_speed
+	
+	if current_movement_speed > MIN_MOVEMENT_SPEED:
+		
+		if is_airborne == false:
+			
+			current_movement_speed = \
+			clampf(current_movement_speed - \
+			(delta * MOVEMENT_DECELERATION_RATE_GROUNDED), \
+			MIN_MOVEMENT_SPEED, MAX_MOVEMENT_SPEED * current_movement_speed_multiplier)
+			
+		elif is_airborne == true:
+			
+			current_movement_speed = \
+			clampf(current_movement_speed - \
+			(delta * MOVEMENT_DECELERATION_RATE_AIRBORNE), \
+			MIN_MOVEMENT_SPEED, MAX_MOVEMENT_SPEED * current_movement_speed_multiplier)
+
+
+
+
 
 func start_walking(input: Vector2, delta: float) -> void:
 	
