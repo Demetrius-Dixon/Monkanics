@@ -830,7 +830,9 @@ func send_movement_input_and_position_to_host() -> void:
 		
 		&"movement_input_x": input.x,
 		&"movement_input_y": input.y,
-		&"position": position
+		&"position_x": position.x,
+		&"position_y": position.y,
+		&"position_z": position.z
 		}
 	
 	send_ordered_udp_packet_to_relay_server("apply_peer_player_movement_input", player_movement_data)
@@ -850,7 +852,16 @@ func apply_new_player_movement_input_on_host(movement_input_data: Dictionary, pe
 	player_node.apply_movement_input_remotely_to_dummy_pill(
 		movement_input_data[&"movement_input_x"], movement_input_data[&"movement_input_y"], delta)
 	
+	var unified_position: Vector3 = Vector3(
+		movement_input_data[&"position_x"],
+		movement_input_data[&"position_y"],
+		movement_input_data[&"position_z"]
+		)
 	
+	player_node.global_position = unified_position
+	
+	print("True Position: ", player_node.global_position)
+	print("Input Dummy Position: ", player_node.dummy_movement_tester.global_position)
 
 func send_player_rotation_to_host() -> void:
 	

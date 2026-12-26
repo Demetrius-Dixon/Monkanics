@@ -111,7 +111,6 @@ func _physics_process(delta: float) -> void:
 	
 	if can_trigger_move_and_slide == true:
 		move_and_slide()
-		dummy_movement_tester.move_and_slide()
 	
 	if name != "OwnPlayer": 
 		return
@@ -164,11 +163,9 @@ func apply_movement_input_remotely_to_dummy_pill(input_x: float, input_y: float,
 		
 		is_movement_input_held = true
 		
-		
+		dummy_movement_tester.move_and_slide()
 		
 		dummy_start_walking(unified_input, delta)
-		
-		
 	
 	if unified_input == Vector2(0,0):
 		
