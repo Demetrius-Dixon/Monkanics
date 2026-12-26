@@ -89,7 +89,7 @@ func _physics_process(delta: float) -> void:
 	and is_connected_to_relay == true:
 		client_process()
 
-func host_process(delta: float) -> void:
+func host_process(_delta: float) -> void:
 	
 	if is_host == false: 
 		
@@ -589,9 +589,10 @@ func spawn_other_player(node_name:String) -> void:
 		
 		&"player_node": new_player,
 		&"player_node_name": new_player.name,
-		&"ping": -1,
+		&"ping": 0,
 		&"pings_in_transit": [],
-		&"recent_ping_history": []
+		&"recent_ping_history": [],
+		&"last_valid_position": Vector3(0,0,0)
 		
 		})
 	
@@ -871,27 +872,46 @@ func apply_new_player_movement_input_on_host(movement_input_data: Dictionary, pe
 		movement_input_data[&"position_y"],
 		movement_input_data[&"position_z"])
 	
-	var max_player_horizontal_movement_speed: float = player_node.MAX_MOVEMENT_SPEED
-	var max_player_vertical_movement_speed: float = player_node.current_gravity_force
-	
 	var player_latency: int = get_ping_from_node_name(str(peer_id))
 	
-	const MIN_POSITION_TOLERANCE: float = 0.05
 	const MAX_POSITION_TOLERANCE: float = 2.0
 	
-	var acceptable_position_mismatch_x: float 
-	var acceptable_position_mismatch_y: float 
-	var acceptable_position_mismatch_z: float 
+	var is_position_valid: bool = (
+	absf(input_dummy_position.x - unified_position.x) <= MAX_POSITION_TOLERANCE
+	and absf(input_dummy_position.y - unified_position.y) <= MAX_POSITION_TOLERANCE
+	and absf(input_dummy_position.z - unified_position.z) <= MAX_POSITION_TOLERANCE
+	)
 	
+	if is_position_valid == true:
+		
+		player_node.global_position = unified_position
+		
+		player_node.dummy_movement_tester.global_position = unified_position
+		
+		for player in players:
+			
+			if player_node == player[&"player_node"]:
+				
+				player[&"last_valid_position"] = unified_position
+				
+				#print("Last Valid Position: ", player[&"last_valid_position"])
+				
+	if is_position_valid == false:
+		
+		for player in players:
+			
+			if player_node == player[&"player_node"]:
+				
+				player_node.global_position = player[&"last_valid_position"]
+				
+				player_node.dummy_movement_tester.global_position = player[&"last_valid_position"]
+		
+		#TODO Add interpolation
 	
-	
-	
-	
-	player_node.global_position = unified_position
-	
+	print("Is Peer Position Valid: ", is_position_valid)
 	print("True Position: ", unified_position)
 	print("Input Dummy Position: ", input_dummy_position)
-	print("Peer Latency: ", player_latency)
+	print("Peer Latency (ms): ", player_latency)
 
 func send_player_rotation_to_host() -> void:
 	
