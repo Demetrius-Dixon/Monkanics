@@ -793,6 +793,18 @@ func erase_old_pings() -> void:
 			
 			peer[&"recent_ping_history"].pop_front()
 
+func get_ping_from_node_name(peer_node_name: String) -> int:
+	
+	for player in players:
+		
+		if player[&"player_node_name"] == peer_node_name:
+			
+			return player[&"ping"]
+	
+	push_warning("No player node found with the provided node name")
+	
+	return 0
+
 
 
 
@@ -852,16 +864,34 @@ func apply_new_player_movement_input_on_host(movement_input_data: Dictionary, pe
 	player_node.apply_movement_input_remotely_to_dummy_pill(
 		movement_input_data[&"movement_input_x"], movement_input_data[&"movement_input_y"], delta)
 	
+	var input_dummy_position: Vector3 = player_node.dummy_movement_tester.global_position
+	
 	var unified_position: Vector3 = Vector3(
 		movement_input_data[&"position_x"],
 		movement_input_data[&"position_y"],
-		movement_input_data[&"position_z"]
-		)
+		movement_input_data[&"position_z"])
+	
+	var max_player_horizontal_movement_speed: float = player_node.MAX_MOVEMENT_SPEED
+	var max_player_vertical_movement_speed: float = player_node.current_gravity_force
+	
+	var player_latency: int = get_ping_from_node_name(str(peer_id))
+	
+	const MIN_POSITION_TOLERANCE: float = 0.05
+	const MAX_POSITION_TOLERANCE: float = 2.0
+	
+	var acceptable_position_mismatch_x: float 
+	var acceptable_position_mismatch_y: float 
+	var acceptable_position_mismatch_z: float 
+	
+	
+	
+	
 	
 	player_node.global_position = unified_position
 	
-	print("True Position: ", player_node.global_position)
-	print("Input Dummy Position: ", player_node.dummy_movement_tester.global_position)
+	print("True Position: ", unified_position)
+	print("Input Dummy Position: ", input_dummy_position)
+	print("Peer Latency: ", player_latency)
 
 func send_player_rotation_to_host() -> void:
 	
