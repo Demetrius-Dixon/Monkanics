@@ -49,7 +49,7 @@ const MAX_PING_HISTORY: int = 30
 var players: Array[Dictionary]
 var projectiles: Array[Node]
 
-
+const MOVEMENT_INTERPOLATION_RATE: float = 0.50
 
 
 
@@ -897,19 +897,47 @@ func apply_new_player_movement_input_on_host(movement_input_data: Dictionary, pe
 	
 	if is_position_valid == true:
 		
-		player_node.global_position = unified_position
+		var current_position: Vector3 = player_node.global_position
 		
-		player_node.dummy_movement_tester.global_position = unified_position
+		player_node.global_position = lerp(
+			current_position, 
+			unified_position,
+			MOVEMENT_INTERPOLATION_RATE)
+		
+		#player_node.global_position = unified_position
+		
+		player_node.dummy_movement_tester.global_position = lerp(
+			current_position, 
+			unified_position,
+			MOVEMENT_INTERPOLATION_RATE)
+		
+		#player_node.dummy_movement_tester.global_position = unified_position
 		
 		set_last_player_position_from_player_node_name(str(peer_id), unified_position)
 		
-		#TODO Add interpolation
-		
 	if is_position_valid == false:
+		
+		var current_position: Vector3 = player_node.global_position
+		
+		pass
+		
+		#player_node.global_position = lerp(
+		#	current_position, 
+		#	last_player_position,
+		#	MOVEMENT_INTERPOLATION_RATE)
+		#
+		#player_node.dummy_movement_tester.global_position = lerp(
+		#	current_position, 
+		#	last_player_position,
+		#	MOVEMENT_INTERPOLATION_RATE)
 		
 		set_last_player_position_from_player_node_name(str(peer_id), last_player_position)
 		
+		
+		
 		#TODO Add interpolation
+		
+		#TODO Add peer-side movement correction
 	
 	print("Is Peer Position Valid: ", is_position_valid)
 	print("True Position: ", unified_position)
