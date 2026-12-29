@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://kouo58631yee"
-path="res://.godot/imported/Monkanics_Banner.png-07e5eee73a1d45c2acf92d854680364e.ctex"
+uid="uid://dj5annigyww78"
+path="res://.godot/imported/Monkanics_Banner_No_Logo.png-42da30a16a3d637b5654c30a70ea1650.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://user_interface/main_menu/main_menu_background/Monkanics_Banner.png"
-dest_files=["res://.godot/imported/Monkanics_Banner.png-07e5eee73a1d45c2acf92d854680364e.ctex"]
+source_file="res://user_interface/main_menu/main_menu_background/Monkanics_Banner_No_Logo.png"
+dest_files=["res://.godot/imported/Monkanics_Banner_No_Logo.png-42da30a16a3d637b5654c30a70ea1650.ctex"]
 
 [params]
 
