@@ -19,6 +19,16 @@ func _ready() -> void:
 		
 		queue_free()
 	
+	if OS.has_feature(FeatureManager.RELAY_SERVER) \
+	and not OS.has_feature(FeatureManager.DEDICATED_SERVER): 
+		
+		push_error("Relay server was created without the `dedicated_server` feature tag. \
+		Please renable it for proper server implementation.")
+		
+		breakpoint
+		
+		return
+	
 	if OS.has_feature(FeatureManager.RELAY_SERVER):
 		
 		create_relay()
