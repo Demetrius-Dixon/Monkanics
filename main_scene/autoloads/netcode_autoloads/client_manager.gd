@@ -671,16 +671,28 @@ func apply_new_player_state_from_host(new_player_state:Array) -> void:
 			player_state[&"position_y"],
 			player_state[&"position_z"])
 		
+		var previous_position: Vector3 = \
+		get_last_player_position_from_player_node_name(player_state[&"node_name"])
+		
 		#TODO Add interpolation
 		
-		player_node.global_position = unified_position
+		# Sync movement
+		player_node.global_position = lerp(
+			previous_position, 
+			unified_position, 
+			MOVEMENT_INTERPOLATION_RATE)
 		
+		# Update previous movement state
 		for player in players:
 			
 			if player_node == player[&"player_node"]:
 				
 				player[&"last_valid_position"] = unified_position
+			
+			
+			#player_node.global_position = unified_position
 		
+		# Sync rotation
 		player_node.body_parts.rotation.y = player_state[&"rotation_y"]
 	
 	#print("Applied New Player State")
