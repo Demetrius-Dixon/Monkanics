@@ -674,28 +674,22 @@ func apply_new_player_state_from_host(new_player_state:Array) -> void:
 		var previous_position: Vector3 = \
 		get_last_player_position_from_player_node_name(player_state[&"node_name"])
 		
-		#TODO Add interpolation
-		
-		# Sync movement
+		# Sync movement (With interpolation)
 		player_node.global_position = lerp(
 			previous_position, 
 			unified_position, 
 			MOVEMENT_INTERPOLATION_RATE)
 		
 		# Update previous movement state
-		for player in players:
-			
-			if player_node == player[&"player_node"]:
-				
-				player[&"last_valid_position"] = unified_position
-			
-			
-			#player_node.global_position = unified_position
+		set_last_player_position_from_player_node_name(
+			player_state[&"node_name"], 
+			unified_position)
 		
 		# Sync rotation
 		player_node.body_parts.rotation.y = player_state[&"rotation_y"]
 	
 	#print("Applied New Player State")
+
 
 
 
@@ -834,6 +828,7 @@ func get_ping_from_node_name(peer_node_name: String) -> int:
 
 
 
+
 func send_movement_input_and_position_to_host() -> void:
 	
 	if is_host == true: 
@@ -895,43 +890,69 @@ func apply_new_player_movement_input_on_host(movement_input_data: Dictionary, pe
 		movement_input_data[&"position_y"],
 		movement_input_data[&"position_z"])
 	
-	var last_player_position: Vector3 = get_last_player_position_from_player_node_name(str(peer_id))
+	var _last_player_position: Vector3 = get_last_player_position_from_player_node_name(str(peer_id))
 	
-	var player_latency: int = get_ping_from_node_name(str(peer_id))
+	var _player_latency: int = get_ping_from_node_name(str(peer_id))
 	
 	const MAX_POSITION_TOLERANCE: float = 2.0
 	
-	var is_position_valid: bool = (
+	var _is_position_valid: bool = (
 	absf(input_dummy_position.x - unified_position.x) <= MAX_POSITION_TOLERANCE
 	and absf(input_dummy_position.y - unified_position.y) <= MAX_POSITION_TOLERANCE
 	and absf(input_dummy_position.z - unified_position.z) <= MAX_POSITION_TOLERANCE
 	)
 	
-	if is_position_valid == true:
+	
+	#INFO (Temp Code)
+	#-------------------
+	
+	var current_position: Vector3 = player_node.global_position
+	
+	player_node.global_position = lerp(
+		current_position,
+		unified_position,
+		MOVEMENT_INTERPOLATION_RATE)
+	
+	player_node.dummy_movement_tester.global_position = lerp(
+		current_position, 
+		unified_position,
+		MOVEMENT_INTERPOLATION_RATE)
+	
+	set_last_player_position_from_player_node_name(str(peer_id), unified_position)
+	
+	#-------------------
+	#INFO (Temp Code)
+	
+	
+	
+	#TODO Add peer-side movement correction
+	#TODO Add interpolation
+	
+	#if is_position_valid == true:
 		
-		var current_position: Vector3 = player_node.global_position
+		#var current_position: Vector3 = player_node.global_position
+		#
+		#player_node.global_position = lerp(
+		#	current_position, 
+		#	unified_position,
+		#	MOVEMENT_INTERPOLATION_RATE)
+		#
+		##player_node.global_position = unified_position
+		#
+		#player_node.dummy_movement_tester.global_position = lerp(
+		#	current_position, 
+		#	unified_position,
+		#	MOVEMENT_INTERPOLATION_RATE)
+		#
+		##player_node.dummy_movement_tester.global_position = unified_position
+		#
+		#set_last_player_position_from_player_node_name(str(peer_id), unified_position)
 		
-		player_node.global_position = lerp(
-			current_position, 
-			unified_position,
-			MOVEMENT_INTERPOLATION_RATE)
+	#if is_position_valid == false:
+	#	
+	#	pass
 		
-		#player_node.global_position = unified_position
-		
-		player_node.dummy_movement_tester.global_position = lerp(
-			current_position, 
-			unified_position,
-			MOVEMENT_INTERPOLATION_RATE)
-		
-		#player_node.dummy_movement_tester.global_position = unified_position
-		
-		set_last_player_position_from_player_node_name(str(peer_id), unified_position)
-		
-	if is_position_valid == false:
-		
-		var current_position: Vector3 = player_node.global_position
-		
-		pass
+		#var current_position: Vector3 = player_node.global_position
 		
 		#player_node.global_position = lerp(
 		#	current_position, 
@@ -943,18 +964,12 @@ func apply_new_player_movement_input_on_host(movement_input_data: Dictionary, pe
 		#	last_player_position,
 		#	MOVEMENT_INTERPOLATION_RATE)
 		
-		set_last_player_position_from_player_node_name(str(peer_id), last_player_position)
-		
-		
-		
-		#TODO Add interpolation
-		
-		#TODO Add peer-side movement correction
+		#set_last_player_position_from_player_node_name(str(peer_id), last_player_position)
 	
-	print("Is Peer Position Valid: ", is_position_valid)
-	print("True Position: ", unified_position)
-	print("Input Dummy Position: ", input_dummy_position)
-	print("Peer Latency (ms): ", player_latency)
+	#print("Is Peer Position Valid: ", is_position_valid)
+	#print("True Position: ", unified_position)
+	#print("Input Dummy Position: ", input_dummy_position)
+	#print("Peer Latency (ms): ", player_latency)
 
 func get_last_player_position_from_player_node_name(player_node_name: String) -> Vector3:
 	
